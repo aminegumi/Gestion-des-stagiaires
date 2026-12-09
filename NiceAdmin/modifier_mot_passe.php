@@ -1,4 +1,10 @@
 <?php
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    http_response_code(410);
+    exit('Legacy account/password changes are disabled pending secure migration.');
+}
+?>
+<?php
 // On démarre la session AVANT d'écrire du code HTML
 session_start();
 

@@ -1,6 +1,32 @@
 <?php
 session_start();
-
+require_once __DIR__ . '/auth_contract.php';
+$loginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['pass'] ?? '';
+    if (is_string($username) && is_string($password)) {
+        try {
+            $db=internshipDatabase();
+            $role=verifyInternshipAccount($db,$username,$password,['stagiaire']);
+            $db->close();
+            if ($role !== null) {
+                $_SESSION=[];
+                session_regenerate_id(true);
+                $_SESSION['username']=$username;
+                header('Location: platform.php');
+                exit;
+            }
+        } catch (RuntimeException $e) {
+            $loginError='Local demo database unavailable.';
+        }
+    }
+    if ($loginError==='') $loginError='Invalid credentials or role.';
+}
+if (($_GET['etat'] ?? '') === 'deconncter') {
+    $_SESSION=[];
+    session_destroy();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -66,51 +92,8 @@ session_start();
     </br>
 
 
-<?php
-if (isset($_GET['etat'])) {
-  if ($_GET['etat']=='deconncter') {
-session_destroy();
-  }
-  
-}
-?>
-<?php
-if (isset($_POST['username'])) {
-  $connexion=mysqli_connect("localhost","root","");
-$s="stage";
-$connect_base=mysqli_select_db($connexion,$s); 
+<?php if ($loginError !== ''): ?><p role="alert"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
-$donne=$_POST;
-$nom=$donne['username'];
-$mail=$donne['pass'];
-
-
-$m1="SELECT role FROM `compte` WHERE Nom_d_utilisateur='$nom' and mot_de_pass='$mail'  ";
-$resultat1=mysqli_query($connexion,$m1);
- 
-//header('Location: compte.html'); 
-$ligne = mysqli_fetch_array ($resultat1);
-$parametres = ['nom'=>$nom,
-              ];
-              
-if($ligne['role']!=null)
-{
-$_SESSION['username'] =$nom;
-$_SESSION['pass'] = $mail;
-  header('Location: platform.php?');
-}else
-{
-echo " <center><font color=\"#FF0000\"><h1>Nom d'Utilisateur ou Mot de pass est incorrect !</h1></font></center> ";
-
-}
-  
-
-}
-/*
-  
-
-*/
-?>
 
 
 
