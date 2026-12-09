@@ -17,3 +17,7 @@ php tests/auth_contract_test.php
 ```
 
 The test creates a temporary account table, checks hash verification, role separation, rejection of SQL injection and plaintext fallback. CI performs syntax checks on changed PHP files and runs the test on MySQL 8.4. The full original database schema and interface are not validated.
+
+## Verified revision
+
+Eight authentication checks and eight PHP syntax checks passed on MySQL 8.4. [CI evidence](https://github.com/aminegumi/internship-management-system/actions/runs/48357650320) · [Merged PR #2](https://github.com/aminegumi/internship-management-system/pull/2).
