@@ -1,7 +1,32 @@
 <?php
-// On démarre la session AVANT d'écrire du code HTML
 session_start();
-
+require_once __DIR__ . '/../auth_contract.php';
+$loginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = $_POST['nom'] ?? '';
+    $password = $_POST['pass'] ?? '';
+    if (is_string($username) && is_string($password)) {
+        try {
+            $db=internshipDatabase();
+            $role=verifyInternshipAccount($db,$username,$password,['administrateur']);
+            $db->close();
+            if ($role !== null) {
+                $_SESSION=[];
+                session_regenerate_id(true);
+                $_SESSION['admin']=$role;
+                header('Location: index.php');
+                exit;
+            }
+        } catch (RuntimeException $e) {
+            $loginError='Local demo database unavailable.';
+        }
+    }
+    if ($loginError==='') $loginError='Invalid credentials or role.';
+}
+if (($_GET['var'] ?? '') === 'deconnecter') {
+    $_SESSION=[];
+    session_destroy();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -41,41 +66,8 @@ session_start();
       Author URL: https://bootstrapmade.com
     ======================================================= -->
 </head>
-<?php
-if (isset($_GET['var'])) {
-  if ($_GET['var']="deconnecter") {
-    session_destroy();
-  }
-}
+<?php if ($loginError !== ''): ?><p role="alert"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
-
-?>
-<?php
-if (isset($_POST['nom'])){ 
-$donne=$_POST;
-$nom=$donne['nom'];
-$pass=$donne['pass'];
-$connexion=mysqli_connect("localhost","root","");
-$s="stage";
-$connect_base=mysqli_select_db($connexion,$s); 
-
-$m1="SELECT * FROM `compte` WHERE Nom_d_utilisateur='$nom' and mot_de_pass='$pass'  ";
-$resultat1=mysqli_query($connexion,$m1);
- $ligne = mysqli_fetch_array ($resultat1);
-$role=$ligne['role'];
-if ($ligne['role']=="administrateur"||$ligne['role']=="secraitaire") {
- $_SESSION['admin'] =$role;
-if ($role=="administrateur") {
- header('Location: index.php');
- $_SESSION['admin'] =$role;
-}else{
-header('Location: index.php');
-}
-}else{
-   echo " <center><font color=\"#FF0000\"><h1>Mot de pass ou Nom d`utilisateur est incorrect!</h1></font></center> "; 
-}
-}
-?>
 
 
 <a name="deconnecter"></a>
